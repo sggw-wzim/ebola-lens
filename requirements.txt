@@ -1,0 +1,6 @@
+# Zależności skryptu scripts/ebola_fetch.py
+# Instalacja: pip install -r requirements.txt
+requests      # zapytania HTTP (pobieranie plików, API HDX)
+pandas        # wczytywanie i sprawdzanie tabel (CSV, JSON, Excel)
+openpyxl      # silnik pandas do plików Excela (.xlsx)
+anthropic     # klient API do agenta AI (Haiku); opcjonalny, ale zalecany
