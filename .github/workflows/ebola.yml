@@ -126,10 +126,24 @@ jobs:
         # z głównego katalogu repozytorium, więc podajemy ścieżkę względną.
         run: python scripts/ebola_fetch.py
 
-      # KROK 5: zapisz wyniki w repozytorium.
+      # KROK 5: zbuduj raport zgodności źródeł (warstwa silver).
+      # Skrypt czyta najnowsze pliki z data/01_bronze_raw/ (zapisane w kroku
+      # poprzednim) i tworzy data/02_silver/quality_report.md oraz
+      # source_comparison.csv. Ten krok uruchomi się tylko wtedy, gdy krok 4
+      # się udał (domyślnie kroki wykonują się, dopóki żaden nie zawiedzie).
+      - name: Build quality report
+        run: python scripts/silver_compare.py
+
+      # KROK 6: zapisz wyniki w repozytorium.
+      # "if: always()" znaczy: wykonaj ten krok NIEZALEŻNIE od tego, czy
+      # poprzednie się udały. Dzięki temu, jeśli pobranie się powiodło, ale
+      # raport się wywrócił (np. brakuje jednego pliku), świeże dane i tak
+      # trafią do repozytorium. Cały przebieg nadal zostanie oznaczony jako
+      # nieudany (czerwony), więc o problemie się dowiesz.
       # Znak "|" po "run:" oznacza, że poniżej jest kilka linii poleceń
       # traktowanych jak mały skrypt powłoki (bash).
       - name: Commit new data
+        if: always()
         run: |
           # Git wymaga podania autora commita. Używamy konta "bota".
           git config user.name "ebola-fetch-bot"
