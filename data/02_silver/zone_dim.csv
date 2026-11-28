@@ -1,0 +1,73 @@
+zone_code,zone_name,province_code,province_name,first_report_date,name_variants
+CD420303,Bulu,CD42,Sud-Ubangi,2026-09-10,Bulu
+CD430402,Wapinda,CD43,Nord-Ubangi,2026-10-16,Wapinda
+CD430404,Yakoma,CD43,Nord-Ubangi,2026-10-28,Yakoma
+CD510101,Kabondo,CD51,Tshopo,2026-07-30,Kabondo
+CD510102,Lubunga,CD51,Tshopo,2026-07-10,Lubunga | Lubunga (Tshopo)
+CD510103,Makiso-Kisangani,CD51,Tshopo,2026-07-10,Makiso Kisangani | Makiso-Kisangani
+CD510104,Mangobo,CD51,Tshopo,2026-07-10,Mangobo
+CD510105,Tshopo,CD51,Tshopo,2026-08-15,Tshopo
+CD510203,Wanierukula,CD51,Tshopo,2026-08-01,Wanierukula
+CD511102,Bafwasende,CD51,Tshopo,2026-08-11,Bafwasende
+CD520201,Buta,CD52,Bas-Uélé,2026-08-15,Buta
+CD520701,Ango,CD52,Bas-Uélé,2026-10-12,Ango
+CD520802,Viadana,CD52,Bas-Uélé,2026-08-19,Viadana
+CD520901,Ganga,CD52,Bas-Uélé,2026-08-24,Ganga
+CD530201,Isiro,CD53,Haut-Uélé,2026-07-13,Isiro
+CD530202,Rungu,CD53,Haut-Uélé,2026-07-23,Rungu
+CD530502,Dungu,CD53,Haut-Uélé,2026-09-18,Dungu
+CD530901,Gombari,CD53,Haut-Uélé,2026-08-11,Gombari
+CD530902,Watsa,CD53,Haut-Uélé,2026-11-11,Watsa
+CD531101,Boma-Mangbetu,CD53,Haut-Uélé,2026-07-13,Boma Mangbetu
+CD531102,Pawa,CD53,Haut-Uélé,2026-07-13,Pawa
+CD531103,Wamba,CD53,Haut-Uélé,2026-07-10,Wamba
+CD540201,Boga,CD54,Ituri,2026-07-06,Boga
+CD540202,Bunia,CD54,Ituri,2026-05-15,Bunia
+CD540203,Gethy,CD54,Ituri,2026-05-28,Gethy | Gety
+CD540204,Komanda,CD54,Ituri,2026-05-22,Komanda
+CD540205,Nyakunde,CD54,Ituri,2026-05-18,Nyankunde
+CD540206,Rwampara,CD54,Ituri,2026-05-15,Rwampara
+CD540301,Lolwa,CD54,Ituri,2026-06-30,Lolwa
+CD540302,Mambasa,CD54,Ituri,2026-05-26,Mambasa
+CD540303,Mandima,CD54,Ituri,2026-06-29,Mandima
+CD540304,Nia-Nia,CD54,Ituri,2026-06-13,Nia Nia | Nia-Nia
+CD540501,Bambu,CD54,Ituri,2026-05-20,Bambu
+CD540502,Damas,CD54,Ituri,2026-05-26,Damas
+CD540503,Drodro,CD54,Ituri,2026-06-17,Drodro
+CD540504,Fataki,CD54,Ituri,2026-05-26,Fataki
+CD540505,Jiba,CD54,Ituri,2026-05-28,Jiba
+CD540506,Kilo,CD54,Ituri,2026-05-21,Kilo
+CD540508,Lita,CD54,Ituri,2026-05-28,Lita
+CD540509,Mangala,CD54,Ituri,2026-05-28,Mangala
+CD540510,Mongbalu,CD54,Ituri,2026-05-14,Mongbwalu
+CD540511,Nizi,CD54,Ituri,2026-05-21,Nizi
+CD540513,Tchomia,CD54,Ituri,2026-06-09,Tchomia
+CD540702,Aungba,CD54,Ituri,2026-05-28,Aungba
+CD540703,Kambala,CD54,Ituri,2026-06-10,Kambala
+CD540704,Logo,CD54,Ituri,2026-06-01,Logo
+CD540705,Mahagi,CD54,Ituri,2026-07-15,Mahagi
+CD540707,Rimba,CD54,Ituri,2026-05-26,Rimba | Rumba
+CD540902,Adja,CD54,Ituri,2026-07-19,Adja
+CD540903,Ariwara,CD54,Ituri,2026-07-11,Ariwara
+CD540904,Aru,CD54,Ituri,2026-05-22,Aru
+CD610101,Goma,CD61,Nord-Kivu,2026-05-18,Goma
+CD610102,Karisimbi,CD61,Nord-Kivu,2026-05-26,Karisimbi
+CD610501,Alimbongo,CD61,Nord-Kivu,2026-10-02,Alimbongo
+CD610502,Biena,CD61,Nord-Kivu,2026-08-26,Biena
+CD610503,Kayna,CD61,Nord-Kivu,2026-09-04,Kayna
+CD610504,Lubero,CD61,Nord-Kivu,2026-08-02,Lubero
+CD610505,Manguredjipa,CD61,Nord-Kivu,2026-05-29,Manguredjipa
+CD610506,Masereka,CD61,Nord-Kivu,2026-06-10,Masereka
+CD610507,Musienene,CD61,Nord-Kivu,2026-06-16,Musienene
+CD610701,Kalunguta,CD61,Nord-Kivu,2026-05-24,Kalunguta
+CD610703,Kyondo,CD61,Nord-Kivu,2026-05-25,Kyondo
+CD610704,Mabalako,CD61,Nord-Kivu,2026-06-13,Mabalako
+CD610705,Mutwanga,CD61,Nord-Kivu,2026-08-22,Mutwanga
+CD610706,Oicha,CD61,Nord-Kivu,2026-05-24,Oicha
+CD610707,Vuhovi,CD61,Nord-Kivu,2026-06-10,Vuhovi
+CD610901,Beni,CD61,Nord-Kivu,2026-05-28,Beni
+CD611001,Butembo,CD61,Nord-Kivu,2026-05-18,Butembo
+CD611002,Katwa,CD61,Nord-Kivu,2026-05-18,Katwa
+CD611104,Kibirizi,CD61,Nord-Kivu,2026-11-22,Kibirizi
+CD620204,Miti-Murhesa,CD62,Sud-Kivu,2026-05-21,Miti Murhesa | Miti-Murhesa
+UNKNOWN,(strefa nieznana w źródle),UNKN,NIEPRZYPISANE (brak kodu strefy),2026-06-01,(brak)
