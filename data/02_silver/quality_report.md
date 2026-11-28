@@ -1,6 +1,6 @@
 # Raport zgodności źródeł – Ebola, DR Konga
 
-Wygenerowano: 2026-11-28 14:10 UTC
+Ostatnia data w danych: 2026-11-25
 
 ## Użyte pliki (bronze)
 - HDX: `hdx_pinned_20261128_062d3900.csv`
