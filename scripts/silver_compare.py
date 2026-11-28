@@ -28,7 +28,6 @@ URUCHOMIENIE
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -146,9 +145,14 @@ def build_report(comp: pd.DataFrame, zones: pd.DataFrame,
                  files: dict[str, Path]) -> str:
     """Złóż raport w formacie Markdown (czytelny też na GitHubie)."""
     L: list[str] = []
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    # Celowo NIE wpisujemy tu bieżącego czasu. Gdyby raport zawierał godzinę
+    # wygenerowania, jego treść zmieniałaby się przy każdym uruchomieniu,
+    # a Git zapisywałby nowy commit nawet wtedy, gdy dane się nie zmieniły.
+    # Zamiast tego podajemy ostatnią datę w danych: raport jest identyczny,
+    # dopóki dane są te same (to własność zwana "idempotentnością").
+    last_date = comp.index.max().strftime("%Y-%m-%d")
     L += ["# Raport zgodności źródeł – Ebola, DR Konga",
-          f"\nWygenerowano: {now}\n", "## Użyte pliki (bronze)"]
+          f"\nOstatnia data w danych: {last_date}\n", "## Użyte pliki (bronze)"]
     L += [f"- {name}: `{p.name}`" for name, p in files.items()]
 
     for measure, label in (("cases", "przypadki potwierdzone"),
