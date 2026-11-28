@@ -1,1 +1,142 @@
+# =============================================================================
+# ebola.yml — plik "workflow" dla GitHub Actions
+#
+# CO TO JEST?
+# GitHub Actions to darmowa (w rozsądnych limitach) usługa, która uruchamia
+# nasze programy na wynajętych maszynach GitHuba – bez konieczności trzymania
+# włączonego własnego komputera. Instrukcję, co i kiedy uruchomić, zapisujemy
+# w pliku YAML. Plik musi leżeć w katalogu .github/workflows/ w repozytorium.
+#
+# O FORMACIE YAML
+# YAML to format konfiguracji oparty na WCIĘCIACH (spacje, nie tabulatory!).
+# Wcięcie oznacza zagnieżdżenie, a "- " na początku linii – element listy.
+# Pojedynczy błąd we wcięciu potrafi unieważnić cały plik. Linie zaczynające
+# się od # to komentarze, ignorowane przez maszynę.
+# =============================================================================
 
+# Nazwa widoczna w zakładce "Actions" na GitHubie.
+name: Ebola data fetch
+
+# -----------------------------------------------------------------------------
+# KIEDY URUCHAMIAĆ? Sekcja "on" wymienia wyzwalacze (triggery).
+# -----------------------------------------------------------------------------
+on:
+  schedule:
+    # Harmonogram w formacie "cron" – pięć pól oddzielonych spacjami:
+    #   minuta  godzina  dzień-miesiąca  miesiąc  dzień-tygodnia
+    #
+    # "17 5 1,15 * *" znaczy: o 05:17 (czasu UTC!), w 1. i 15. dniu każdego
+    # miesiąca, w dowolnym miesiącu (*) i dowolnym dniu tygodnia (*).
+    #
+    # Dlaczego nie "co 14 dni"? Cron tego nie potrafi: zna tylko kalendarz
+    # (dni miesiąca, dni tygodnia), a nie "odstęp od ostatniego razu".
+    # Dwa terminy w miesiącu to najprostsze przybliżenie "co dwa tygodnie".
+    #
+    # Dlaczego akurat minuta 17, a nie 0? Pełne godziny są najbardziej
+    # oblężone przez miliony innych użytkowników, więc zadania "równo o
+    # pełnej" bywają opóźniane. Nieokrągła minuta to drobna uprzejmość.
+    #
+    # UWAGA: GitHub używa czasu UTC. 05:17 UTC to 06:17 zimą i 07:17 latem
+    # w Polsce. Dla zadania w tle to bez znaczenia.
+    - cron: "17 5 1,15 * *"
+
+  # Dodatkowy wyzwalacz: przycisk "Run workflow" w zakładce Actions.
+  # Bardzo przydatny przy testach – nie trzeba czekać do 1. albo 15.
+  workflow_dispatch:
+
+# -----------------------------------------------------------------------------
+# UPRAWNIENIA
+# Zasada minimalnych uprawnień: dajemy zadaniu tylko tyle, ile potrzebuje.
+# Domyślnie zadanie może jedynie CZYTAĆ repozytorium. Nasz program zapisuje
+# pobrane dane z powrotem (git commit + push), więc potrzebuje zapisu.
+# -----------------------------------------------------------------------------
+permissions:
+  contents: write
+
+# -----------------------------------------------------------------------------
+# WSPÓŁBIEŻNOŚĆ
+# Gdyby ktoś kliknął "Run workflow" w trakcie działania zadania z harmonogramu,
+# dwa przebiegi mogłyby jednocześnie pisać do repozytorium i się pokłócić.
+# "group" nadaje nazwę kolejce; zadania z tej samej grupy czekają na siebie.
+# cancel-in-progress: false = nie przerywaj trwającego, poczekaj w kolejce.
+# -----------------------------------------------------------------------------
+concurrency:
+  group: ebola-fetch
+  cancel-in-progress: false
+
+# -----------------------------------------------------------------------------
+# ZADANIA (jobs)
+# Workflow składa się z jednego lub wielu zadań. U nas jest jedno: "fetch".
+# -----------------------------------------------------------------------------
+jobs:
+  fetch:
+    # Na jakiej maszynie? "ubuntu-latest" = świeża, czysta maszyna wirtualna
+    # z Linuksem. Po zakończeniu zadania jest niszczona, więc nic na niej
+    # nie zostaje – dlatego wyniki musimy zapisać do repozytorium.
+    runs-on: ubuntu-latest
+
+    # Bezpiecznik: jeśli coś się zawiesi, zabij zadanie po 15 minutach,
+    # zamiast zużywać limit darmowych minut.
+    timeout-minutes: 15
+
+    # Kroki wykonywane kolejno, od góry do dołu. Jeśli którykolwiek zakończy
+    # się błędem, następne się nie uruchamiają i cały przebieg jest "czerwony".
+    steps:
+
+      # KROK 1: pobierz kod repozytorium na maszynę.
+      # Maszyna jest pusta, więc bez tego nie miałaby naszego skryptu.
+      # "uses" oznacza użycie gotowego, cudzego klocka (tzw. action);
+      # @v4 to jego wersja.
+      - uses: actions/checkout@v4
+
+      # KROK 2: zainstaluj Pythona.
+      - uses: actions/setup-python@v5
+        with:                       # "with" = parametry dla klocka
+          python-version: "3.12"    # w cudzysłowie, bo inaczej 3.10 = 3.1!
+          cache: pip                # zapamiętaj pobrane pakiety na później,
+                                    # żeby kolejne przebiegi były szybsze
+
+      # KROK 3: zainstaluj biblioteki, których używa skrypt.
+      # "name" to tylko etykieta widoczna w logu; "run" to polecenie
+      # wykonywane w terminalu maszyny.
+      - name: Install dependencies
+        # openpyxl jest potrzebny pandas do czytania plików Excela (.xlsx),
+        # które organizacje humanitarne publikują bardzo często.
+        run: pip install requests pandas openpyxl anthropic
+
+      # KROK 4: uruchom właściwy skrypt.
+      - name: Fetch data
+        # "env" ustawia zmienne środowiskowe widoczne dla programu.
+        # ${{ secrets.NAZWA }} wstawia wartość SEKRETU zapisanego w ustawieniach
+        # repozytorium (Settings → Secrets and variables → Actions).
+        # Dlaczego sekret, a nie klucz wpisany tutaj? Ten plik jest częścią
+        # repozytorium i może być publiczny. Klucz API to jak hasło do karty
+        # płatniczej: wklejony do pliku trafiłby do historii repozytorium
+        # i można by go z niej wyciągnąć. Sekrety GitHub przechowuje osobno,
+        # szyfruje i automatycznie zasłania w logach.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python ebola_fetch.py
+
+      # KROK 5: zapisz wyniki w repozytorium.
+      # Znak "|" po "run:" oznacza, że poniżej jest kilka linii poleceń
+      # traktowanych jak mały skrypt powłoki (bash).
+      - name: Commit new data
+        run: |
+          # Git wymaga podania autora commita. Używamy konta "bota".
+          git config user.name "ebola-fetch-bot"
+          git config user.email "actions@users.noreply.github.com"
+
+          # Dodaj do commita tylko katalog data/ (nie cokolwiek innego,
+          # co mogło przypadkiem powstać na maszynie).
+          git add data/
+
+          # "git diff --cached --quiet" kończy się sukcesem, gdy NIE MA zmian
+          # w przygotowanym commicie. Wtedy nie tworzymy pustego commita.
+          if git diff --cached --quiet; then
+            echo "Brak zmian."
+          else
+            # $(date -u +%Y-%m-%d) wstawia dzisiejszą datę do opisu commita.
+            git commit -m "data: Ebola CSV $(date -u +%Y-%m-%d)"
+            git push
+          fi
