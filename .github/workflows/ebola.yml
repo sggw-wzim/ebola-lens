@@ -116,7 +116,7 @@ jobs:
         # szyfruje i automatycznie zasłania w logach.
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python ebola_fetch.py
+        run: python scripts/ebola_fetch.py
 
       # KROK 5: zapisz wyniki w repozytorium.
       # Znak "|" po "run:" oznacza, że poniżej jest kilka linii poleceń
