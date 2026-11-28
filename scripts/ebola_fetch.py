@@ -34,6 +34,8 @@ CO NOWEGO W WERSJI 4 (lekcje z pierwszego prawdziwego przebiegu)
   * USUNIĘTE ADRESY ZGADNIĘTE PRZEZ MODEL. Pierwszy przebieg pokazał, że
     eatlas.afro.who.int w ogóle nie istnieje, a africacdc.org zwraca 404.
   * JASNY KOMUNIKAT, GDY AGENTOWI BRAKUJE ŚRODKÓW na koncie API.
+  * DRUGIE ŹRÓDŁO: pliki INRB-UMIE z GitHuba (krajowe sumy przypadków
+    i zgonów), pobierane niezależnie od HDX.
 
 URUCHOMIENIE
 ------------
@@ -87,6 +89,27 @@ HDX_QUERIES = [
 # (WHO eAtlas, Africa CDC), okazały się nieistniejące. Dopisuj tu WYŁĄCZNIE
 # adresy, które sam sprawdziłeś w przeglądarce.
 KNOWN_URLS: list[str] = []
+
+# DRUGIE, NIEZALEŻNE ŹRÓDŁO: repozytorium INRB-UMIE (krajowy instytut badań
+# biomedycznych DR Konga) na GitHubie. To właśnie stamtąd zbiór HDX bierze
+# część swoich danych (patrz kolumna source_url w pliku z HDX), ale pobieramy
+# je bezpośrednio, więc awaria HDX nas nie zatrzyma.
+# Każdy plik to JEDNA miara w formacie szerokim:
+#     nom,date,national_cumulative_confirmed_cases
+#     DRC,2026-05-14,8
+# Dlatego każdy ma własną etykietę i zapisuje się osobno.
+# UWAGA: adres pliku z przypadkami sprawdziłem ręcznie; adres pliku ze
+# zgonami wynika z kolumny source_url w danych HDX i nie był sprawdzony.
+# Te dane bywają opóźnione o kilka dni względem HDX (który dokłada
+# ręcznie przepisane sprawozdania), więc służą jako zapas i do porównań.
+INRB_BASE = ("https://raw.githubusercontent.com/INRB-UMIE/BDBV2026-Data/"
+             "main/data/insp_sitrep/processed/")
+INRB_FILES = {
+    "inrb_cases": INRB_BASE
+    + "insp_sitrep__national_cumulative_confirmed_cases__daily.csv",
+    "inrb_deaths": INRB_BASE
+    + "insp_sitrep__national_cumulative_confirmed_deaths__daily.csv",
+}
 
 # Biała lista domen – zabezpieczenie przed złośliwymi lub przypadkowymi
 # adresami (zwłaszcza tymi podsuniętymi przez model AI).
@@ -528,7 +551,8 @@ def repair_mapping(client, df: pd.DataFrame) -> dict | None:
 # PROGRAM GŁÓWNY
 # =============================================================================
 
-def try_source(label: str, urls: list[str]) -> tuple[bool, list[dict]]:
+def try_source(label: str, urls: list[str],
+               cache: bool = True) -> tuple[bool, list[dict]]:
     """Sprawdź kandydatów jednego źródła. Pierwszy poprawny plik zapisz.
 
     Zwraca (czy_sukces, lista_"prawie-udanych" plików o nieznanych kolumnach).
@@ -538,7 +562,8 @@ def try_source(label: str, urls: list[str]) -> tuple[bool, list[dict]]:
         res = fetch_and_check(url)
         if res["status"] == "ok":
             save(label, res)
-            remember(label, url)
+            if cache:   # adresy przypięte na stałe nie wymagają zapamiętywania
+                remember(label, url)
             return True, near_misses
         if res["status"] == "schema":
             near_misses.append(res)
@@ -550,13 +575,25 @@ def main() -> int:
     near_misses: list[dict] = []
 
     # --- Krok A: źródła "tanie". Każde działa NIEZALEŻNIE od pozostałych. ---
-    for label, source in (("cache", candidates_cache),
-                          ("hdx_pinned", candidates_hdx_pinned),
-                          ("hdx", candidates_hdx),
-                          ("known", candidates_known)):
+    # Trzecia wartość w krotce: czy zapamiętywać znaleziony adres w cache.
+    # Adresy "na stałe" (przypięte, INRB) już znamy, więc cache nie jest im
+    # potrzebny; zapamiętujemy tylko to, co zostało odnalezione wyszukiwaniem.
+    sources = [
+        ("cache", candidates_cache, False),
+        ("hdx_pinned", candidates_hdx_pinned, False),
+        ("inrb_cases", lambda: [INRB_FILES["inrb_cases"]], False),
+        ("inrb_deaths", lambda: [INRB_FILES["inrb_deaths"]], False),
+        ("hdx", candidates_hdx, True),
+        ("known", candidates_known, False),
+    ]
+    for label, source, cache in sources:
+        # Wyszukiwanie w HDX to ok. 15 pobrań; oszczędzamy je, gdy przypięty
+        # zbiór już zadziałał.
+        if label == "hdx" and "hdx_pinned" in successes:
+            continue
         print(f"[{label}]")
         try:
-            ok, nm = try_source(label, source())
+            ok, nm = try_source(label, source(), cache)
         except Exception as e:  # noqa: BLE001
             # Siatka bezpieczeństwa: nieprzewidziany błąd w jednym źródle
             # nie może zablokować pozostałych.
