@@ -94,15 +94,21 @@ jobs:
         with:                       # "with" = parametry dla klocka
           python-version: "3.12"    # w cudzysłowie, bo inaczej 3.10 = 3.1!
           cache: pip                # zapamiętaj pobrane pakiety na później,
-                                    # żeby kolejne przebiegi były szybsze
+                                    # żeby kolejne przebiegi były szybsze.
+                                    # UWAGA: ta opcja WYMAGA pliku
+                                    # requirements.txt (albo pyproject.toml)
+                                    # w repozytorium – po nim GitHub poznaje,
+                                    # czy zawartość cache jest jeszcze aktualna.
+                                    # Bez tego pliku krok kończy się błędem.
 
       # KROK 3: zainstaluj biblioteki, których używa skrypt.
+      # Lista bibliotek leży w pliku requirements.txt (w głównym katalogu
+      # repozytorium). To standardowa praktyka: jedno miejsce z zależnościami
+      # dla Ciebie, dla studentów i dla maszyny w chmurze.
       # "name" to tylko etykieta widoczna w logu; "run" to polecenie
       # wykonywane w terminalu maszyny.
       - name: Install dependencies
-        # openpyxl jest potrzebny pandas do czytania plików Excela (.xlsx),
-        # które organizacje humanitarne publikują bardzo często.
-        run: pip install requests pandas openpyxl anthropic
+        run: pip install -r requirements.txt
 
       # KROK 4: uruchom właściwy skrypt.
       - name: Fetch data
@@ -116,6 +122,8 @@ jobs:
         # szyfruje i automatycznie zasłania w logach.
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        # Skrypt leży w podkatalogu scripts/, a polecenie jest uruchamiane
+        # z głównego katalogu repozytorium, więc podajemy ścieżkę względną.
         run: python scripts/ebola_fetch.py
 
       # KROK 5: zapisz wyniki w repozytorium.
