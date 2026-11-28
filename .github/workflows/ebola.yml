@@ -134,7 +134,16 @@ jobs:
       - name: Build quality report
         run: python scripts/silver_compare.py
 
-      # KROK 6: zapisz wyniki w repozytorium.
+      # KROK 6: zbuduj oczyszczone tabele (warstwa silver).
+      # Skrypt czyta ten sam plik HDX z bronze i zapisuje do data/02_silver/
+      # pięć plików: słownik stref, tabele strefa x dzień, prowincja x dzień
+      # i kraj x dzień oraz krótkie podsumowanie. Ponieważ wynik zależy tylko
+      # od danych wejściowych (brak znaczników czasu), przy niezmienionych
+      # danych pliki są identyczne i Git nie widzi w nich zmian.
+      - name: Build silver tables
+        run: python scripts/silver_build.py
+
+      # KROK 7: zapisz wyniki w repozytorium.
       # "if: always()" znaczy: wykonaj ten krok NIEZALEŻNIE od tego, czy
       # poprzednie się udały. Dzięki temu, jeśli pobranie się powiodło, ale
       # raport się wywrócił (np. brakuje jednego pliku), świeże dane i tak
