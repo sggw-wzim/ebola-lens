@@ -1,15 +1,15 @@
 # Raport zgodności źródeł – Ebola, DR Konga
 
-Ostatnia data w danych: 2026-12-13
+Ostatnia data w danych: 2026-12-30
 
 ## Użyte pliki (bronze)
 - HDX: `hdx_pinned_20261128_062d3900.csv`
-- INRB przypadki: `inrb_cases_20261216_254e4cf9.csv`
-- INRB zgony: `inrb_deaths_20261216_0eb8cc56.csv`
+- INRB przypadki: `inrb_cases_20270101_ecb9b321.csv`
+- INRB zgony: `inrb_deaths_20270101_a47d232b.csv`
 
 ## Przypadki potwierdzone: HDX kontra INRB-UMIE
 - Dni wspólne: **165**; zgodne co do wartości: **164**, różne: **1**.
-- Dni tylko w HDX: 2; tylko w INRB: 18.
+- Dni tylko w HDX: 2; tylko w INRB: 35.
 - Największa różnica: **85** (HDX minus INRB).
 
 | data | HDX | INRB | różnica |
@@ -20,7 +20,7 @@ Ostatnia data w danych: 2026-12-13
 
 ## Zgony potwierdzone: HDX kontra INRB-UMIE
 - Dni wspólne: **165**; zgodne co do wartości: **164**, różne: **1**.
-- Dni tylko w HDX: 2; tylko w INRB: 18.
+- Dni tylko w HDX: 2; tylko w INRB: 35.
 - Największa różnica: **44** (HDX minus INRB).
 
 | data | HDX | INRB | różnica |
